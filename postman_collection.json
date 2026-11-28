@@ -1,0 +1,302 @@
+{
+  "info": {
+    "name": "Lab 02 - Microservices API Collection",
+    "_postman_id": "c1f7a4e8-8b9a-4c2d-9876-54321fedcba0",
+    "description": "Collection kiểm thử RESTful API CRUD cho 2 Microservices: Product Service (8081) và Order Service (8082)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Product Service (Port 8081)",
+      "item": [
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "name": "1. Lấy tất cả danh mục",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/categories", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "categories"] }
+              }
+            },
+            {
+              "name": "2. Lấy danh mục theo ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/categories/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "categories", "1"] }
+              }
+            },
+            {
+              "name": "3. Thêm mới danh mục",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Điện thoại & Phụ kiện\",\n  \"description\": \"Các thiết bị smartphone và phụ kiện cao cấp\"\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/categories", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "categories"] }
+              }
+            },
+            {
+              "name": "4. Cập nhật danh mục",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Điện thoại thông minh\",\n  \"description\": \"Smartphones chính hãng các thương hiệu hàng đầu\"\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/categories/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "categories", "1"] }
+              }
+            },
+            {
+              "name": "5. Xóa danh mục",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/categories/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "categories", "1"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Brands",
+          "item": [
+            {
+              "name": "1. Lấy tất cả thương hiệu",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/brands", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "brands"] }
+              }
+            },
+            {
+              "name": "2. Thêm thương hiệu mới",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Apple\",\n  \"description\": \"Tập đoàn công nghệ Apple Inc. Hoa Kỳ\"\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/brands", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "brands"] }
+              }
+            },
+            {
+              "name": "3. Cập nhật thương hiệu",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Apple Vietnam\",\n  \"description\": \"Nhà phân phối chính hãng thiết bị Apple tại Việt Nam\"\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/brands/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "brands", "1"] }
+              }
+            },
+            {
+              "name": "4. Xóa thương hiệu",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/brands/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "brands", "1"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "1. Lấy tất cả sản phẩm",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products"] }
+              }
+            },
+            {
+              "name": "2. Lấy sản phẩm theo ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "1"] }
+              }
+            },
+            {
+              "name": "3. Tìm kiếm sản phẩm theo tên",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products/search?keyword=iPhone", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "search"], "query": [{"key": "keyword", "value": "iPhone"}] }
+              }
+            },
+            {
+              "name": "4. Thêm sản phẩm mới",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"iPhone 16 Pro Max 256GB\",\n  \"description\": \"Titan tự nhiên sang trọng, chip A18 Pro mạnh mẽ\",\n  \"price\": 34990000,\n  \"quantity\": 50,\n  \"imageUrl\": \"https://example.com/iphone-16.png\",\n  \"category\": { \"id\": 1 },\n  \"brand\": { \"id\": 1 }\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/products", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products"] }
+              }
+            },
+            {
+              "name": "5. Cập nhật sản phẩm",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"iPhone 16 Pro Max 256GB Desert Titanium\",\n  \"description\": \"Màu mới Desert Titanium, camera 48MP siêu nét\",\n  \"price\": 33990000,\n  \"quantity\": 45,\n  \"imageUrl\": \"https://example.com/iphone-16-desert.png\",\n  \"category\": { \"id\": 1 },\n  \"brand\": { \"id\": 1 }\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/products/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "1"] }
+              }
+            },
+            {
+              "name": "6. Xóa sản phẩm",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "1"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product Images",
+          "item": [
+            {
+              "name": "1. Lấy tất cả hình ảnh",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/product-images", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "product-images"] }
+              }
+            },
+            {
+              "name": "2. Lấy hình ảnh theo sản phẩm",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/product-images/product/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "product-images", "product", "1"] }
+              }
+            },
+            {
+              "name": "3. Thêm hình ảnh cho sản phẩm",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"imageUrl\": \"https://example.com/iphone-16-front.png\",\n  \"isThumbnail\": true,\n  \"product\": { \"id\": 1 }\n}"
+                },
+                "url": { "raw": "http://localhost:8081/api/product-images", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "product-images"] }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Order Service (Port 8082)",
+      "item": [
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "1. Lấy tất cả đơn hàng",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/orders", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders"] }
+              }
+            },
+            {
+              "name": "2. Lấy đơn hàng theo ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/orders/1", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1"] }
+              }
+            },
+            {
+              "name": "3. Tạo đơn hàng mới",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerName\": \"Trần Tấn Đạt\",\n  \"customerPhone\": \"0987654321\",\n  \"customerEmail\": \"tandat@example.com\",\n  \"shippingAddress\": \"123 Nguyễn Văn Cừ, Quận 5, TP.HCM\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"productName\": \"iPhone 16 Pro Max 256GB\",\n      \"unitPrice\": 33990000,\n      \"quantity\": 1\n    }\n  ]\n}"
+                },
+                "url": { "raw": "http://localhost:8082/api/orders", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders"] }
+              }
+            },
+            {
+              "name": "4. Cập nhật trạng thái đơn hàng (PATCH)",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/orders/1/status?status=PROCESSING", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1", "status"], "query": [{"key": "status", "value": "PROCESSING"}] }
+              }
+            },
+            {
+              "name": "5. Hủy/Xóa đơn hàng",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/orders/1", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Carts",
+          "item": [
+            {
+              "name": "1. Lấy giỏ hàng theo Customer ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/carts/customer/1001", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "carts", "customer", "1001"] }
+              }
+            },
+            {
+              "name": "2. Thêm món vào giỏ hàng (Cart Items)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productId\": 1,\n  \"productName\": \"iPhone 16 Pro Max 256GB\",\n  \"unitPrice\": 33990000,\n  \"quantity\": 2\n}"
+                },
+                "url": { "raw": "http://localhost:8082/api/cart-items/cart/1", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "cart-items", "cart", "1"] }
+              }
+            },
+            {
+              "name": "3. Cập nhật số lượng sản phẩm giỏ hàng",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/cart-items/1/quantity?quantity=3", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "cart-items", "1", "quantity"], "query": [{"key": "quantity", "value": "3"}] }
+              }
+            },
+            {
+              "name": "4. Xóa sản phẩm khỏi giỏ hàng",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/cart-items/1", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "cart-items", "1"] }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
