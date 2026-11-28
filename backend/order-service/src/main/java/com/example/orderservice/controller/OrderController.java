@@ -1,6 +1,8 @@
 package com.example.orderservice.controller;
 
 import com.example.orderservice.entity.Order;
+import com.example.orderservice.entity.OrderStatusHistory;
+import com.example.orderservice.service.OrderStatusHistoryService;
 import com.example.orderservice.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,9 +17,11 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService service;
+    private final OrderStatusHistoryService historyService;
 
-    public OrderController(OrderService service) {
+    public OrderController(OrderService service, OrderStatusHistoryService historyService) {
         this.service = service;
+        this.historyService = historyService;
     }
 
     @GetMapping
@@ -30,6 +34,11 @@ public class OrderController {
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/history")
+    public List<OrderStatusHistory> getOrderHistory(@PathVariable Long id) {
+        return historyService.getByOrderId(id);
     }
 
     @GetMapping("/code/{orderCode}")
@@ -63,8 +72,11 @@ public class OrderController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Order> updateStatus(@PathVariable Long id, @RequestParam String status) {
-        return service.updateStatus(id, status)
+    public ResponseEntity<Order> updateStatus(
+            @PathVariable Long id,
+            @RequestParam String status,
+            @RequestParam(required = false) String note) {
+        return service.updateStatus(id, status, note)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

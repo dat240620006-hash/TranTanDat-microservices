@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Lab 02 - Microservices API Collection",
+    "name": "Lab 02 - Microservices API Collection (Advanced)",
     "_postman_id": "c1f7a4e8-8b9a-4c2d-9876-54321fedcba0",
-    "description": "Collection kiểm thử RESTful API CRUD cho 2 Microservices: Product Service (8081) và Order Service (8082)",
+    "description": "Collection kiểm thử RESTful API CRUD và các tính năng mở rộng cho 2 Microservices: Product Service (8081) và Order Service (8082)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -135,31 +135,55 @@
               }
             },
             {
-              "name": "4. Thêm sản phẩm mới",
+              "name": "4. Lấy sản phẩm nổi bật (Featured)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products/featured", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "featured"] }
+              }
+            },
+            {
+              "name": "5. Lọc sản phẩm theo khoảng giá",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products/filter?minPrice=20000000&maxPrice=40000000", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "filter"], "query": [{"key": "minPrice", "value": "20000000"}, {"key": "maxPrice", "value": "40000000"}] }
+              }
+            },
+            {
+              "name": "6. Tăng lượt xem sản phẩm (+1 view)",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": { "raw": "http://localhost:8081/api/products/1/view", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "1", "view"] }
+              }
+            },
+            {
+              "name": "7. Thêm sản phẩm mới (có isFeatured)",
               "request": {
                 "method": "POST",
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"iPhone 16 Pro Max 256GB\",\n  \"description\": \"Titan tự nhiên sang trọng, chip A18 Pro mạnh mẽ\",\n  \"price\": 34990000,\n  \"quantity\": 50,\n  \"imageUrl\": \"https://example.com/iphone-16.png\",\n  \"category\": { \"id\": 1 },\n  \"brand\": { \"id\": 1 }\n}"
+                  "raw": "{\n  \"name\": \"iPhone 16 Pro Max 256GB\",\n  \"description\": \"Titan tự nhiên sang trọng, chip A18 Pro mạnh mẽ\",\n  \"price\": 34990000,\n  \"quantity\": 50,\n  \"imageUrl\": \"https://example.com/iphone-16.png\",\n  \"isFeatured\": true,\n  \"category\": { \"id\": 1 },\n  \"brand\": { \"id\": 1 }\n}"
                 },
                 "url": { "raw": "http://localhost:8081/api/products", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products"] }
               }
             },
             {
-              "name": "5. Cập nhật sản phẩm",
+              "name": "8. Cập nhật sản phẩm",
               "request": {
                 "method": "PUT",
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"iPhone 16 Pro Max 256GB Desert Titanium\",\n  \"description\": \"Màu mới Desert Titanium, camera 48MP siêu nét\",\n  \"price\": 33990000,\n  \"quantity\": 45,\n  \"imageUrl\": \"https://example.com/iphone-16-desert.png\",\n  \"category\": { \"id\": 1 },\n  \"brand\": { \"id\": 1 }\n}"
+                  "raw": "{\n  \"name\": \"iPhone 16 Pro Max 256GB Desert Titanium\",\n  \"description\": \"Màu mới Desert Titanium, camera 48MP siêu nét\",\n  \"price\": 33990000,\n  \"quantity\": 45,\n  \"imageUrl\": \"https://example.com/iphone-16-desert.png\",\n  \"isFeatured\": true,\n  \"category\": { \"id\": 1 },\n  \"brand\": { \"id\": 1 }\n}"
                 },
                 "url": { "raw": "http://localhost:8081/api/products/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "products", "1"] }
               }
             },
             {
-              "name": "6. Xóa sản phẩm",
+              "name": "9. Xóa sản phẩm",
               "request": {
                 "method": "DELETE",
                 "header": [],
@@ -169,34 +193,34 @@
           ]
         },
         {
-          "name": "Product Images",
+          "name": "Reviews & Ratings (Tính năng mở rộng)",
           "item": [
             {
-              "name": "1. Lấy tất cả hình ảnh",
+              "name": "1. Lấy đánh giá của sản phẩm",
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": { "raw": "http://localhost:8081/api/product-images", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "product-images"] }
+                "url": { "raw": "http://localhost:8081/api/reviews/product/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "reviews", "product", "1"] }
               }
             },
             {
-              "name": "2. Lấy hình ảnh theo sản phẩm",
+              "name": "2. Xem tóm tắt điểm sao trung bình",
               "request": {
                 "method": "GET",
                 "header": [],
-                "url": { "raw": "http://localhost:8081/api/product-images/product/1", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "product-images", "product", "1"] }
+                "url": { "raw": "http://localhost:8081/api/reviews/product/1/summary", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "reviews", "product", "1", "summary"] }
               }
             },
             {
-              "name": "3. Thêm hình ảnh cho sản phẩm",
+              "name": "3. Khách hàng gửi đánh giá & bình luận",
               "request": {
                 "method": "POST",
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"imageUrl\": \"https://example.com/iphone-16-front.png\",\n  \"isThumbnail\": true,\n  \"product\": { \"id\": 1 }\n}"
+                  "raw": "{\n  \"customerName\": \"Nguyễn Văn A\",\n  \"rating\": 5,\n  \"comment\": \"Máy dùng rất mượt, pin trâu, màu titan sa mạc cực kỳ đẹp!\",\n  \"product\": { \"id\": 1 }\n}"
                 },
-                "url": { "raw": "http://localhost:8081/api/product-images", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "product-images"] }
+                "url": { "raw": "http://localhost:8081/api/reviews", "protocol": "http", "host": ["localhost"], "port": "8081", "path": ["api", "reviews"] }
               }
             }
           ]
@@ -206,6 +230,47 @@
     {
       "name": "Order Service (Port 8082)",
       "item": [
+        {
+          "name": "Vouchers (Tính năng mở rộng)",
+          "item": [
+            {
+              "name": "1. Lấy danh sách Voucher",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/vouchers", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "vouchers"] }
+              }
+            },
+            {
+              "name": "2. Lấy Voucher đang hoạt động",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/vouchers/active", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "vouchers", "active"] }
+              }
+            },
+            {
+              "name": "3. Tạo Voucher giảm giá mới",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"GIAM100K\",\n  \"description\": \"Giảm ngay 100,000 VND cho đơn hàng từ 5,000,000 VND\",\n  \"discountAmount\": 100000,\n  \"minOrderAmount\": 5000000,\n  \"usageLimit\": 50,\n  \"isActive\": true\n}"
+                },
+                "url": { "raw": "http://localhost:8082/api/vouchers", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "vouchers"] }
+              }
+            },
+            {
+              "name": "4. Thử áp dụng mã Voucher vào đơn",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/vouchers/apply?code=GIAM100K&orderAmount=10000000", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "vouchers", "apply"], "query": [{"key": "code", "value": "GIAM100K"}, {"key": "orderAmount", "value": "10000000"}] }
+              }
+            }
+          ]
+        },
         {
           "name": "Orders",
           "item": [
@@ -226,27 +291,35 @@
               }
             },
             {
-              "name": "3. Tạo đơn hàng mới",
+              "name": "3. Xem lịch sử hành trình trạng thái đơn (Timeline)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "http://localhost:8082/api/orders/1/history", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1", "history"] }
+              }
+            },
+            {
+              "name": "4. Tạo đơn hàng mới kèm mã Voucher",
               "request": {
                 "method": "POST",
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customerName\": \"Trần Tấn Đạt\",\n  \"customerPhone\": \"0987654321\",\n  \"customerEmail\": \"tandat@example.com\",\n  \"shippingAddress\": \"123 Nguyễn Văn Cừ, Quận 5, TP.HCM\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"productName\": \"iPhone 16 Pro Max 256GB\",\n      \"unitPrice\": 33990000,\n      \"quantity\": 1\n    }\n  ]\n}"
+                  "raw": "{\n  \"customerName\": \"Trần Tấn Đạt\",\n  \"customerPhone\": \"0987654321\",\n  \"customerEmail\": \"tandat@example.com\",\n  \"shippingAddress\": \"123 Nguyễn Văn Cừ, Quận 5, TP.HCM\",\n  \"voucherCode\": \"GIAM100K\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"productName\": \"iPhone 16 Pro Max 256GB\",\n      \"unitPrice\": 33990000,\n      \"quantity\": 1\n    }\n  ]\n}"
                 },
                 "url": { "raw": "http://localhost:8082/api/orders", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders"] }
               }
             },
             {
-              "name": "4. Cập nhật trạng thái đơn hàng (PATCH)",
+              "name": "5. Cập nhật trạng thái đơn hàng (kèm ghi chú nhật ký)",
               "request": {
                 "method": "PATCH",
                 "header": [],
-                "url": { "raw": "http://localhost:8082/api/orders/1/status?status=PROCESSING", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1", "status"], "query": [{"key": "status", "value": "PROCESSING"}] }
+                "url": { "raw": "http://localhost:8082/api/orders/1/status?status=PROCESSING&note=Đã xác nhận và chuyển kho đóng gói", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1", "status"], "query": [{"key": "status", "value": "PROCESSING"}, {"key": "note", "value": "Đã xác nhận và chuyển kho đóng gói"}] }
               }
             },
             {
-              "name": "5. Hủy/Xóa đơn hàng",
+              "name": "6. Hủy/Xóa đơn hàng",
               "request": {
                 "method": "DELETE",
                 "header": [],

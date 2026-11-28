@@ -1,45 +1,20 @@
 -- ========================================================
--- LAB 02: DATABASE INITIALIZATION SCRIPT
+-- LAB 02: DATABASE INITIALIZATION SCRIPT (ADVANCED)
 -- ========================================================
 
 -- 1. MYSQL SCRIPT CHO PRODUCT SERVICE (Port: 8081)
--- Tạo Database product_db
 CREATE DATABASE IF NOT EXISTS product_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE product_db;
 
--- Lưu ý: Hibernate sẽ tự động sinh bảng nhờ spring.jpa.hibernate.ddl-auto=update.
--- Dưới đây là cấu trúc bảng tham khảo nếu cần tạo trực tiếp (Cách 1 trong đề bài):
+-- Bảng đánh giá sản phẩm (Tính năng mở rộng)
 /*
-CREATE TABLE IF NOT EXISTS categories (
+CREATE TABLE IF NOT EXISTS reviews (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    description VARCHAR(500)
-);
-
-CREATE TABLE IF NOT EXISTS brands (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    description VARCHAR(500)
-);
-
-CREATE TABLE IF NOT EXISTS products (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(200) NOT NULL,
-    description VARCHAR(1000),
-    price DECIMAL(15,2) NOT NULL,
-    quantity INT NOT NULL,
-    image_url VARCHAR(500),
-    category_id BIGINT,
-    brand_id BIGINT,
-    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
-    FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE SET NULL
-);
-
-CREATE TABLE IF NOT EXISTS product_images (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    image_url VARCHAR(500) NOT NULL,
-    is_thumbnail BOOLEAN DEFAULT FALSE,
-    product_id BIGINT,
+    customer_name VARCHAR(150) NOT NULL,
+    rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    comment VARCHAR(1000),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    product_id BIGINT NOT NULL,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
 */
@@ -58,45 +33,28 @@ GO
 USE order_db;
 GO
 
--- Cấu trúc bảng tham khảo:
-CREATE TABLE orders (
+-- Bảng mã giảm giá Voucher (Tính năng mở rộng)
+CREATE TABLE vouchers (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
-    order_code VARCHAR(50) UNIQUE,
-    customer_name NVARCHAR(150) NOT NULL,
-    customer_phone VARCHAR(20) NOT NULL,
-    customer_email VARCHAR(100),
-    shipping_address NVARCHAR(255) NOT NULL,
-    total_amount DECIMAL(15,2) NOT NULL,
-    status VARCHAR(50) NOT NULL,
-    order_date DATETIME2 DEFAULT GETDATE()
+    code VARCHAR(50) UNIQUE NOT NULL,
+    description NVARCHAR(255),
+    discount_percent FLOAT,
+    discount_amount DECIMAL(15,2),
+    min_order_amount DECIMAL(15,2) DEFAULT 0,
+    usage_limit INT DEFAULT 100,
+    used_count INT DEFAULT 0,
+    expiry_date DATETIME2,
+    is_active BIT DEFAULT 1
 );
 
-CREATE TABLE order_items (
+-- Bảng lịch sử trạng thái đơn hàng (Tính năng mở rộng)
+CREATE TABLE order_status_history (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
-    order_id BIGINT,
-    product_id BIGINT NOT NULL,
-    product_name NVARCHAR(200) NOT NULL,
-    unit_price DECIMAL(15,2) NOT NULL,
-    quantity INT NOT NULL,
-    total_price DECIMAL(15,2) NOT NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
-);
-
-CREATE TABLE carts (
-    id BIGINT IDENTITY(1,1) PRIMARY KEY,
-    customer_id BIGINT NOT NULL UNIQUE,
-    created_at DATETIME2 DEFAULT GETDATE(),
+    order_id BIGINT NOT NULL,
+    previous_status VARCHAR(50),
+    new_status VARCHAR(50) NOT NULL,
+    note NVARCHAR(255),
     updated_at DATETIME2 DEFAULT GETDATE()
-);
-
-CREATE TABLE cart_items (
-    id BIGINT IDENTITY(1,1) PRIMARY KEY,
-    cart_id BIGINT,
-    product_id BIGINT NOT NULL,
-    product_name NVARCHAR(200) NOT NULL,
-    unit_price DECIMAL(15,2) NOT NULL,
-    quantity INT NOT NULL,
-    FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE
 );
 GO
 */

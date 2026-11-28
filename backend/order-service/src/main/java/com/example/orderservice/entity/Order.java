@@ -33,6 +33,15 @@ public class Order {
     @Column(name = "total_amount", nullable = false, precision = 15, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(name = "voucher_code", length = 50)
+    private String voucherCode;
+
+    @Column(name = "discount_amount", precision = 15, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
+    @Column(name = "final_amount", precision = 15, scale = 2)
+    private BigDecimal finalAmount;
+
     @Column(name = "status", nullable = false, length = 50)
     private String status = "PENDING"; // PENDING, PROCESSING, SHIPPED, DELIVERED, CANCELLED
 
@@ -46,7 +55,7 @@ public class Order {
     public Order() {
     }
 
-    public Order(Long id, String orderCode, String customerName, String customerPhone, String customerEmail, String shippingAddress, BigDecimal totalAmount, String status, LocalDateTime orderDate) {
+    public Order(Long id, String orderCode, String customerName, String customerPhone, String customerEmail, String shippingAddress, BigDecimal totalAmount, String voucherCode, BigDecimal discountAmount, BigDecimal finalAmount, String status, LocalDateTime orderDate) {
         this.id = id;
         this.orderCode = orderCode;
         this.customerName = customerName;
@@ -54,6 +63,9 @@ public class Order {
         this.customerEmail = customerEmail;
         this.shippingAddress = shippingAddress;
         this.totalAmount = totalAmount;
+        this.voucherCode = voucherCode;
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
+        this.finalAmount = finalAmount != null ? finalAmount : totalAmount;
         this.status = status;
         this.orderDate = orderDate;
     }
@@ -112,6 +124,30 @@ public class Order {
 
     public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
+    }
+
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public BigDecimal getFinalAmount() {
+        return finalAmount;
+    }
+
+    public void setFinalAmount(BigDecimal finalAmount) {
+        this.finalAmount = finalAmount;
     }
 
     public String getStatus() {

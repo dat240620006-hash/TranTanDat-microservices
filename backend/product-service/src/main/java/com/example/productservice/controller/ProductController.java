@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -45,6 +46,23 @@ public class ProductController {
     @GetMapping("/search")
     public List<Product> search(@RequestParam(name = "keyword", defaultValue = "") String keyword) {
         return service.search(keyword);
+    }
+
+    @GetMapping("/featured")
+    public List<Product> getFeaturedProducts() {
+        return service.getFeaturedProducts();
+    }
+
+    @GetMapping("/filter")
+    public List<Product> filterByPrice(@RequestParam BigDecimal minPrice, @RequestParam BigDecimal maxPrice) {
+        return service.filterByPrice(minPrice, maxPrice);
+    }
+
+    @PatchMapping("/{id}/view")
+    public ResponseEntity<Product> incrementView(@PathVariable Long id) {
+        return service.incrementViewCount(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping

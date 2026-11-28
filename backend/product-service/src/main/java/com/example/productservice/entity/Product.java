@@ -26,6 +26,12 @@ public class Product {
     @Column(name = "image_url")
     private String imageUrl;
 
+    @Column(name = "is_featured")
+    private Boolean isFeatured = false;
+
+    @Column(name = "view_count")
+    private Long viewCount = 0L;
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
@@ -37,13 +43,15 @@ public class Product {
     public Product() {
     }
 
-    public Product(Long id, String name, String description, BigDecimal price, Integer quantity, String imageUrl, Category category, Brand brand) {
+    public Product(Long id, String name, String description, BigDecimal price, Integer quantity, String imageUrl, Boolean isFeatured, Long viewCount, Category category, Brand brand) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.quantity = quantity;
         this.imageUrl = imageUrl;
+        this.isFeatured = isFeatured != null ? isFeatured : false;
+        this.viewCount = viewCount != null ? viewCount : 0L;
         this.category = category;
         this.brand = brand;
     }
@@ -94,6 +102,22 @@ public class Product {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public Boolean getIsFeatured() {
+        return isFeatured;
+    }
+
+    public void setIsFeatured(Boolean featured) {
+        isFeatured = featured;
+    }
+
+    public Long getViewCount() {
+        return viewCount;
+    }
+
+    public void setViewCount(Long viewCount) {
+        this.viewCount = viewCount;
     }
 
     public Category getCategory() {

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,9 +16,13 @@ import java.util.UUID;
 public class OrderService {
 
     private final OrderRepository repository;
+    private final VoucherService voucherService;
+    private final OrderStatusHistoryService historyService;
 
-    public OrderService(OrderRepository repository) {
+    public OrderService(OrderRepository repository, VoucherService voucherService, OrderStatusHistoryService historyService) {
         this.repository = repository;
+        this.voucherService = voucherService;
+        this.historyService = historyService;
     }
 
     public List<Order> getAll() {
@@ -52,8 +57,8 @@ public class OrderService {
         }
 
         // Link items to order and calculate total
+        BigDecimal total = BigDecimal.ZERO;
         if (order.getItems() != null && !order.getItems().isEmpty()) {
-            BigDecimal total = BigDecimal.ZERO;
             for (OrderItem item : order.getItems()) {
                 item.setOrder(order);
                 if (item.getTotalPrice() == null && item.getUnitPrice() != null && item.getQuantity() != null) {
@@ -63,11 +68,29 @@ public class OrderService {
                     total = total.add(item.getTotalPrice());
                 }
             }
-            if (order.getTotalAmount() == null) {
-                order.setTotalAmount(total);
+        }
+        order.setTotalAmount(total);
+
+        // Apply voucher if exists
+        BigDecimal discount = BigDecimal.ZERO;
+        if (order.getVoucherCode() != null && !order.getVoucherCode().trim().isEmpty()) {
+            Map<String, Object> voucherResult = voucherService.applyVoucher(order.getVoucherCode(), total);
+            if (Boolean.TRUE.equals(voucherResult.get("valid"))) {
+                discount = (BigDecimal) voucherResult.get("discountAmount");
+                voucherService.incrementUsedCount(order.getVoucherCode());
+            } else {
+                order.setVoucherCode(null);
             }
         }
-        return repository.save(order);
+        order.setDiscountAmount(discount);
+        order.setFinalAmount(total.subtract(discount));
+
+        Order savedOrder = repository.save(order);
+
+        // Record creation history
+        historyService.record(savedOrder.getId(), null, savedOrder.getStatus(), "Khách hàng tạo đơn hàng mới");
+
+        return savedOrder;
     }
 
     public Optional<Order> update(Long id, Order details) {
@@ -79,17 +102,24 @@ public class OrderService {
             if (details.getTotalAmount() != null) {
                 existing.setTotalAmount(details.getTotalAmount());
             }
-            if (details.getStatus() != null) {
+            if (details.getFinalAmount() != null) {
+                existing.setFinalAmount(details.getFinalAmount());
+            }
+            if (details.getStatus() != null && !details.getStatus().equals(existing.getStatus())) {
+                historyService.record(existing.getId(), existing.getStatus(), details.getStatus(), "Cập nhật thông tin và trạng thái đơn hàng");
                 existing.setStatus(details.getStatus());
             }
             return repository.save(existing);
         });
     }
 
-    public Optional<Order> updateStatus(Long id, String newStatus) {
+    public Optional<Order> updateStatus(Long id, String newStatus, String note) {
         return repository.findById(id).map(existing -> {
+            String prev = existing.getStatus();
             existing.setStatus(newStatus);
-            return repository.save(existing);
+            Order saved = repository.save(existing);
+            historyService.record(id, prev, newStatus, note != null ? note : "Chuyển trạng thái đơn sang " + newStatus);
+            return saved;
         });
     }
 

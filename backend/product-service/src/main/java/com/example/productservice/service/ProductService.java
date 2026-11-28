@@ -4,6 +4,7 @@ import com.example.productservice.entity.Product;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +26,12 @@ public class ProductService {
     }
 
     public Product create(Product product) {
+        if (product.getViewCount() == null) {
+            product.setViewCount(0L);
+        }
+        if (product.getIsFeatured() == null) {
+            product.setIsFeatured(false);
+        }
         return repository.save(product);
     }
 
@@ -35,6 +42,9 @@ public class ProductService {
             existing.setPrice(productDetails.getPrice());
             existing.setQuantity(productDetails.getQuantity());
             existing.setImageUrl(productDetails.getImageUrl());
+            if (productDetails.getIsFeatured() != null) {
+                existing.setIsFeatured(productDetails.getIsFeatured());
+            }
             if (productDetails.getCategory() != null) {
                 existing.setCategory(productDetails.getCategory());
             }
@@ -63,5 +73,21 @@ public class ProductService {
 
     public List<Product> search(String keyword) {
         return repository.findByNameContainingIgnoreCase(keyword);
+    }
+
+    public List<Product> getFeaturedProducts() {
+        return repository.findByIsFeaturedTrue();
+    }
+
+    public List<Product> filterByPrice(BigDecimal min, BigDecimal max) {
+        return repository.findByPriceBetween(min, max);
+    }
+
+    public Optional<Product> incrementViewCount(Long id) {
+        return repository.findById(id).map(existing -> {
+            long currentViews = existing.getViewCount() != null ? existing.getViewCount() : 0L;
+            existing.setViewCount(currentViews + 1);
+            return repository.save(existing);
+        });
     }
 }
