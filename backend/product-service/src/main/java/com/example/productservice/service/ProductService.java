@@ -1,93 +1,149 @@
 package com.example.productservice.service;
 
+import com.example.productservice.dto.ProductRequest;
+import com.example.productservice.dto.ProductResponse;
+import com.example.productservice.entity.Brand;
+import com.example.productservice.entity.Category;
 import com.example.productservice.entity.Product;
+import com.example.productservice.exception.ResourceNotFoundException;
+import com.example.productservice.repository.BrandRepository;
+import com.example.productservice.repository.CategoryRepository;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
 
     private final ProductRepository repository;
+    private final CategoryRepository categoryRepository;
+    private final BrandRepository brandRepository;
 
-    public ProductService(ProductRepository repository) {
+    public ProductService(
+            ProductRepository repository,
+            CategoryRepository categoryRepository,
+            BrandRepository brandRepository) {
         this.repository = repository;
+        this.categoryRepository = categoryRepository;
+        this.brandRepository = brandRepository;
     }
 
-    public List<Product> getAll() {
-        return repository.findAll();
+    private ProductResponse toResponse(Product product) {
+        return new ProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getPrice(),
+                product.getQuantity(),
+                product.getImageUrl(),
+                product.getIsFeatured(),
+                product.getViewCount(),
+                product.getCategory() != null ? product.getCategory().getId() : null,
+                product.getCategory() != null ? product.getCategory().getName() : null,
+                product.getBrand() != null ? product.getBrand().getId() : null,
+                product.getBrand() != null ? product.getBrand().getName() : null
+        );
     }
 
-    public Optional<Product> getById(Long id) {
-        return repository.findById(id);
-    }
-
-    public Product create(Product product) {
-        if (product.getViewCount() == null) {
-            product.setViewCount(0L);
-        }
-        if (product.getIsFeatured() == null) {
+    private void mapRequestToEntity(ProductRequest request, Product product) {
+        product.setName(request.name().trim());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setQuantity(request.quantity());
+        product.setImageUrl(request.imageUrl());
+        if (request.isFeatured() != null) {
+            product.setIsFeatured(request.isFeatured());
+        } else if (product.getIsFeatured() == null) {
             product.setIsFeatured(false);
         }
-        return repository.save(product);
-    }
 
-    public Optional<Product> update(Long id, Product productDetails) {
-        return repository.findById(id).map(existing -> {
-            existing.setName(productDetails.getName());
-            existing.setDescription(productDetails.getDescription());
-            existing.setPrice(productDetails.getPrice());
-            existing.setQuantity(productDetails.getQuantity());
-            existing.setImageUrl(productDetails.getImageUrl());
-            if (productDetails.getIsFeatured() != null) {
-                existing.setIsFeatured(productDetails.getIsFeatured());
-            }
-            if (productDetails.getCategory() != null) {
-                existing.setCategory(productDetails.getCategory());
-            }
-            if (productDetails.getBrand() != null) {
-                existing.setBrand(productDetails.getBrand());
-            }
-            return repository.save(existing);
-        });
-    }
-
-    public boolean delete(Long id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return true;
+        if (request.categoryId() != null) {
+            Category category = categoryRepository.findById(request.categoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục: " + request.categoryId()));
+            product.setCategory(category);
+        } else {
+            product.setCategory(null);
         }
-        return false;
+
+        if (request.brandId() != null) {
+            Brand brand = brandRepository.findById(request.brandId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thương hiệu: " + request.brandId()));
+            product.setBrand(brand);
+        } else {
+            product.setBrand(null);
+        }
     }
 
-    public List<Product> getByCategoryId(Long categoryId) {
-        return repository.findByCategoryId(categoryId);
+    public List<ProductResponse> getAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public List<Product> getByBrandId(Long brandId) {
-        return repository.findByBrandId(brandId);
+    public ProductResponse getById(Long id) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
+        return toResponse(product);
     }
 
-    public List<Product> search(String keyword) {
-        return repository.findByNameContainingIgnoreCase(keyword);
+    public ProductResponse create(ProductRequest request) {
+        Product product = new Product();
+        product.setViewCount(0L);
+        mapRequestToEntity(request, product);
+        return toResponse(repository.save(product));
     }
 
-    public List<Product> getFeaturedProducts() {
-        return repository.findByIsFeaturedTrue();
+    public ProductResponse update(Long id, ProductRequest request) {
+        Product existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
+        mapRequestToEntity(request, existing);
+        return toResponse(repository.save(existing));
     }
 
-    public List<Product> filterByPrice(BigDecimal min, BigDecimal max) {
-        return repository.findByPriceBetween(min, max);
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id);
+        }
+        repository.deleteById(id);
     }
 
-    public Optional<Product> incrementViewCount(Long id) {
-        return repository.findById(id).map(existing -> {
-            long currentViews = existing.getViewCount() != null ? existing.getViewCount() : 0L;
-            existing.setViewCount(currentViews + 1);
-            return repository.save(existing);
-        });
+    public List<ProductResponse> getByCategoryId(Long categoryId) {
+        return repository.findByCategoryId(categoryId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<ProductResponse> getByBrandId(Long brandId) {
+        return repository.findByBrandId(brandId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<ProductResponse> search(String keyword) {
+        return repository.findByNameContainingIgnoreCase(keyword).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<ProductResponse> getFeaturedProducts() {
+        return repository.findByIsFeaturedTrue().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<ProductResponse> filterByPrice(BigDecimal min, BigDecimal max) {
+        return repository.findByPriceBetween(min, max).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public ProductResponse incrementViewCount(Long id) {
+        Product existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
+        long currentViews = existing.getViewCount() != null ? existing.getViewCount() : 0L;
+        existing.setViewCount(currentViews + 1);
+        return toResponse(repository.save(existing));
     }
 }

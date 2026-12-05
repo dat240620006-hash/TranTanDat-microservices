@@ -1,0 +1,39 @@
+import { Link, NavLink, Outlet } from "react-router-dom";
+
+export default function AdminLayout() {
+  return (
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <div className="admin-sidebar-title">⚙️ ShopOnline Admin</div>
+        <NavLink to="/admin" end className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          📊 Dashboard
+        </NavLink>
+        <NavLink to="/admin/categories" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          📁 Loại sản phẩm
+        </NavLink>
+        <NavLink to="/admin/brands" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          🏷️ Thương hiệu
+        </NavLink>
+        <NavLink to="/admin/products" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          📦 Quản lý sản phẩm
+        </NavLink>
+        <NavLink to="/admin/orders" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          🧾 Quản lý đơn hàng
+        </NavLink>
+        <NavLink to="/admin/vouchers" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          🎟️ Quản lý Voucher
+        </NavLink>
+
+        <div style={{ marginTop: "auto", paddingTop: 20, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+          <Link to="/" className="admin-nav-item" style={{ display: "block" }}>
+            🏠 Về trang khách hàng
+          </Link>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

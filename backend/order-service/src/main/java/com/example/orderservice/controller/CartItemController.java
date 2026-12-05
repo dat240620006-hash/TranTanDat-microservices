@@ -1,8 +1,10 @@
 package com.example.orderservice.controller;
 
-import com.example.orderservice.entity.CartItem;
+import com.example.orderservice.dto.CartItemRequest;
+import com.example.orderservice.dto.CartItemResponse;
 import com.example.orderservice.service.CartItemService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/cart-items")
-@CrossOrigin(origins = "*")
 public class CartItemController {
 
     private final CartItemService service;
@@ -21,44 +22,37 @@ public class CartItemController {
     }
 
     @GetMapping
-    public List<CartItem> getAll() {
+    public List<CartItemResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CartItem> getById(@PathVariable Long id) {
-        return service.getById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<CartItemResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
     }
 
     @GetMapping("/cart/{cartId}")
-    public List<CartItem> getByCart(@PathVariable Long cartId) {
+    public List<CartItemResponse> getByCart(@PathVariable Long cartId) {
         return service.getByCartId(cartId);
     }
 
     @PostMapping("/cart/{cartId}")
-    public ResponseEntity<CartItem> addItemToCart(@PathVariable Long cartId, @Valid @RequestBody CartItem item) {
-        try {
-            CartItem saved = service.addItemToCart(cartId, item);
-            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<CartItemResponse> addItemToCart(
+            @PathVariable Long cartId,
+            @Valid @RequestBody CartItemRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addItemToCart(cartId, request));
     }
 
     @PutMapping("/{id}/quantity")
-    public ResponseEntity<CartItem> updateQuantity(@PathVariable Long id, @RequestParam Integer quantity) {
-        return service.updateQuantity(id, quantity)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<CartItemResponse> updateQuantity(
+            @PathVariable Long id,
+            @RequestParam @Min(1) Integer quantity) {
+        return ResponseEntity.ok(service.updateQuantity(id, quantity));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.delete(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

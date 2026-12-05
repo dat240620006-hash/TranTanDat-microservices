@@ -1,53 +1,79 @@
 package com.example.productservice.service;
 
+import com.example.productservice.dto.ProductImageRequest;
+import com.example.productservice.dto.ProductImageResponse;
+import com.example.productservice.entity.Product;
 import com.example.productservice.entity.ProductImage;
+import com.example.productservice.exception.ResourceNotFoundException;
 import com.example.productservice.repository.ProductImageRepository;
+import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductImageService {
 
     private final ProductImageRepository repository;
+    private final ProductRepository productRepository;
 
-    public ProductImageService(ProductImageRepository repository) {
+    public ProductImageService(ProductImageRepository repository, ProductRepository productRepository) {
         this.repository = repository;
+        this.productRepository = productRepository;
     }
 
-    public List<ProductImage> getAll() {
-        return repository.findAll();
+    private ProductImageResponse toResponse(ProductImage image) {
+        return new ProductImageResponse(
+                image.getId(),
+                image.getImageUrl(),
+                image.getIsThumbnail(),
+                image.getProduct() != null ? image.getProduct().getId() : null
+        );
     }
 
-    public Optional<ProductImage> getById(Long id) {
-        return repository.findById(id);
+    public List<ProductImageResponse> getAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public List<ProductImage> getByProductId(Long productId) {
-        return repository.findByProductId(productId);
+    public ProductImageResponse getById(Long id) {
+        ProductImage image = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hình ảnh: " + id));
+        return toResponse(image);
     }
 
-    public ProductImage create(ProductImage image) {
-        return repository.save(image);
+    public List<ProductImageResponse> getByProductId(Long productId) {
+        return repository.findByProductId(productId).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Optional<ProductImage> update(Long id, ProductImage details) {
-        return repository.findById(id).map(existing -> {
-            existing.setImageUrl(details.getImageUrl());
-            existing.setIsThumbnail(details.getIsThumbnail());
-            if (details.getProduct() != null) {
-                existing.setProduct(details.getProduct());
-            }
-            return repository.save(existing);
-        });
+    public ProductImageResponse create(ProductImageRequest request) {
+        Product product = productRepository.findById(request.productId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + request.productId()));
+        ProductImage image = new ProductImage();
+        image.setImageUrl(request.imageUrl());
+        image.setIsThumbnail(request.isThumbnail() != null ? request.isThumbnail() : false);
+        image.setProduct(product);
+        return toResponse(repository.save(image));
     }
 
-    public boolean delete(Long id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return true;
+    public ProductImageResponse update(Long id, ProductImageRequest request) {
+        ProductImage existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hình ảnh: " + id));
+        Product product = productRepository.findById(request.productId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + request.productId()));
+        existing.setImageUrl(request.imageUrl());
+        existing.setIsThumbnail(request.isThumbnail() != null ? request.isThumbnail() : false);
+        existing.setProduct(product);
+        return toResponse(repository.save(existing));
+    }
+
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Không tìm thấy hình ảnh: " + id);
         }
-        return false;
+        repository.deleteById(id);
     }
 }

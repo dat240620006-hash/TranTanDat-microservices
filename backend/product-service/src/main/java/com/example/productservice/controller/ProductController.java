@@ -1,6 +1,7 @@
 package com.example.productservice.controller;
 
-import com.example.productservice.entity.Product;
+import com.example.productservice.dto.ProductRequest;
+import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -12,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(origins = "*")
 public class ProductController {
 
     private final ProductService service;
@@ -22,67 +22,58 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> getAll() {
+    public List<ProductResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Product> getById(@PathVariable Long id) {
-        return service.getById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<ProductResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
     }
 
     @GetMapping("/category/{categoryId}")
-    public List<Product> getByCategory(@PathVariable Long categoryId) {
+    public List<ProductResponse> getByCategory(@PathVariable Long categoryId) {
         return service.getByCategoryId(categoryId);
     }
 
     @GetMapping("/brand/{brandId}")
-    public List<Product> getByBrand(@PathVariable Long brandId) {
+    public List<ProductResponse> getByBrand(@PathVariable Long brandId) {
         return service.getByBrandId(brandId);
     }
 
     @GetMapping("/search")
-    public List<Product> search(@RequestParam(name = "keyword", defaultValue = "") String keyword) {
+    public List<ProductResponse> search(@RequestParam(name = "keyword", defaultValue = "") String keyword) {
         return service.search(keyword);
     }
 
     @GetMapping("/featured")
-    public List<Product> getFeaturedProducts() {
+    public List<ProductResponse> getFeaturedProducts() {
         return service.getFeaturedProducts();
     }
 
     @GetMapping("/filter")
-    public List<Product> filterByPrice(@RequestParam BigDecimal minPrice, @RequestParam BigDecimal maxPrice) {
+    public List<ProductResponse> filterByPrice(@RequestParam BigDecimal minPrice, @RequestParam BigDecimal maxPrice) {
         return service.filterByPrice(minPrice, maxPrice);
     }
 
     @PatchMapping("/{id}/view")
-    public ResponseEntity<Product> incrementView(@PathVariable Long id) {
-        return service.incrementViewCount(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<ProductResponse> incrementView(@PathVariable Long id) {
+        return ResponseEntity.ok(service.incrementViewCount(id));
     }
 
     @PostMapping
-    public ResponseEntity<Product> create(@Valid @RequestBody Product product) {
-        Product saved = service.create(product);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Product> update(@PathVariable Long id, @Valid @RequestBody Product product) {
-        return service.update(id, product)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<ProductResponse> update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
+        return ResponseEntity.ok(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.delete(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

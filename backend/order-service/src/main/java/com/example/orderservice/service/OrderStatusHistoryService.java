@@ -1,5 +1,6 @@
 package com.example.orderservice.service;
 
+import com.example.orderservice.dto.OrderStatusHistoryResponse;
 import com.example.orderservice.entity.OrderStatusHistory;
 import com.example.orderservice.repository.OrderStatusHistoryRepository;
 import org.springframework.stereotype.Service;
@@ -16,8 +17,17 @@ public class OrderStatusHistoryService {
         this.repository = repository;
     }
 
-    public List<OrderStatusHistory> getByOrderId(Long orderId) {
-        return repository.findByOrderIdOrderByUpdatedAtDesc(orderId);
+    public List<OrderStatusHistoryResponse> getByOrderId(Long orderId) {
+        return repository.findByOrderIdOrderByUpdatedAtDesc(orderId).stream()
+                .map(h -> new OrderStatusHistoryResponse(
+                        h.getId(),
+                        h.getOrderId(),
+                        h.getPreviousStatus(),
+                        h.getNewStatus(),
+                        h.getNote(),
+                        h.getUpdatedAt()
+                ))
+                .toList();
     }
 
     public OrderStatusHistory record(Long orderId, String previousStatus, String newStatus, String note) {

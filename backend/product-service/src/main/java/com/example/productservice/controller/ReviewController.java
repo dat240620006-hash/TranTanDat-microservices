@@ -1,6 +1,7 @@
 package com.example.productservice.controller;
 
-import com.example.productservice.entity.Review;
+import com.example.productservice.dto.ReviewRequest;
+import com.example.productservice.dto.ReviewResponse;
 import com.example.productservice.service.ReviewService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -12,7 +13,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/reviews")
-@CrossOrigin(origins = "*")
 public class ReviewController {
 
     private final ReviewService service;
@@ -22,12 +22,12 @@ public class ReviewController {
     }
 
     @GetMapping
-    public List<Review> getAll() {
+    public List<ReviewResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/product/{productId}")
-    public List<Review> getByProduct(@PathVariable Long productId) {
+    public List<ReviewResponse> getByProduct(@PathVariable Long productId) {
         return service.getByProductId(productId);
     }
 
@@ -37,16 +37,13 @@ public class ReviewController {
     }
 
     @PostMapping
-    public ResponseEntity<Review> create(@Valid @RequestBody Review review) {
-        Review saved = service.create(review);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    public ResponseEntity<ReviewResponse> create(@Valid @RequestBody ReviewRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.delete(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

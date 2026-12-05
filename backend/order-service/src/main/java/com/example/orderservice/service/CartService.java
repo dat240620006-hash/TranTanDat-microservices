@@ -1,12 +1,15 @@
 package com.example.orderservice.service;
 
+import com.example.orderservice.dto.CartItemResponse;
+import com.example.orderservice.dto.CartRequest;
+import com.example.orderservice.dto.CartResponse;
 import com.example.orderservice.entity.Cart;
+import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.CartRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CartService {
@@ -17,20 +20,29 @@ public class CartService {
         this.repository = repository;
     }
 
-    public List<Cart> getAll() {
-        return repository.findAll();
+    private CartResponse toResponse(Cart cart) {
+        List<CartItemResponse> items = cart.getItems() == null
+                ? List.of()
+                : cart.getItems().stream()
+                .map(i -> new CartItemResponse(i.getId(), i.getProductId(), i.getProductName(), i.getUnitPrice(), i.getQuantity()))
+                .toList();
+        return new CartResponse(cart.getId(), cart.getCustomerId(), cart.getCreatedAt(), cart.getUpdatedAt(), items);
     }
 
-    public Optional<Cart> getById(Long id) {
-        return repository.findById(id);
+    public List<CartResponse> getAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Optional<Cart> getByCustomerId(Long customerId) {
-        return repository.findByCustomerId(customerId);
+    public CartResponse getById(Long id) {
+        Cart cart = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giỏ hàng: " + id));
+        return toResponse(cart);
     }
 
-    public Cart getOrCreateCart(Long customerId) {
-        return repository.findByCustomerId(customerId)
+    public CartResponse getOrCreateCart(Long customerId) {
+        Cart cart = repository.findByCustomerId(customerId)
                 .orElseGet(() -> {
                     Cart newCart = new Cart();
                     newCart.setCustomerId(customerId);
@@ -38,21 +50,17 @@ public class CartService {
                     newCart.setUpdatedAt(LocalDateTime.now());
                     return repository.save(newCart);
                 });
+        return toResponse(cart);
     }
 
-    public Cart create(Cart cart) {
-        if (cart.getCreatedAt() == null) {
-            cart.setCreatedAt(LocalDateTime.now());
-        }
-        cart.setUpdatedAt(LocalDateTime.now());
-        return repository.save(cart);
+    public CartResponse create(CartRequest request) {
+        return getOrCreateCart(request.customerId());
     }
 
-    public boolean delete(Long id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return true;
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Không tìm thấy giỏ hàng: " + id);
         }
-        return false;
+        repository.deleteById(id);
     }
 }
