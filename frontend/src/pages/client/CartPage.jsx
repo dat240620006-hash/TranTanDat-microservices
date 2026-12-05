@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useCart } from "../context/CartContext";
-import { orderService } from "../services/orderService";
-import { extractErrorMessage } from "../services/api";
-import Cart from "../components/Cart";
+import { useCart } from "../../context/CartContext";
+import { orderService } from "../../services/orderService";
+import { extractErrorMessage } from "../../services/api";
+import Cart from "../../components/Cart";
 
 export default function CartPage() {
   const { selectedProducts, setSelectedProducts, updateQuantity, removeFromCart, totalAmount } = useCart();
