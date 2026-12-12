@@ -1,10 +1,11 @@
-# TranTanDat-microservices: E-Commerce Microservices System (Lab 02 & Lab 03)
+# TranTanDat-microservices: E-Commerce Microservices System (Lab 02, Lab 03 & Lab 04)
 
 ## 📌 Giới thiệu đồ án
 Hệ thống **Quản lý Bán hàng (E-Commerce)** theo kiến trúc **Microservices** gồm:
-- **Backend**: 2 Spring Boot Microservices giao tiếp đồng bộ qua **RestClient**, chuẩn hóa **DTO (Java Record)**, **Jakarta Validation**, **GlobalExceptionHandler**, cấu hình **CORS** tập trung.
+- **Backend**: 2 Spring Boot Microservices giao tiếp **đồng bộ qua `RestClient`** (Lab 03) và **bất đồng bộ qua `RabbitMQ` (`DirectExchange`, `Queue`, `Binding`, `Routing Key`, `JSON Record DTO`)** (Lab 04), chuẩn hóa **DTO (Java Record)**, **Jakarta Validation**, **GlobalExceptionHandler**, cấu hình **CORS** tập trung.
 - **Frontend**: Ứng dụng **ReactJS (Vite + Axios + React Router)** kết nối trực tiếp tới 2 Microservices cho cả **Client** và **Admin**.
-- **Database**: Tách biệt hoàn toàn CSDL cho từng Service (**MySQL** cho `product_db` và **SQL Server / MySQL** cho `order_db`), kèm script dữ liệu mẫu tại thư mục `database/`.
+- **Database**: Tách biệt hoàn toàn CSDL cho từng Service (`product_db` và `order_db`), kèm script dữ liệu mẫu tại thư mục `database/`.
+- **Tài liệu RabbitMQ (Lab 04)**: Xem chi tiết thiết kế Exchange/Queue/Routing Key và kịch bản test tại [LAB04_RABBITMQ.md](./LAB04_RABBITMQ.md).
 
 ---
 

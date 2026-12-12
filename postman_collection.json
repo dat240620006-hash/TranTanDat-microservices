@@ -149,6 +149,32 @@
             "method": "GET",
             "url": { "raw": "http://localhost:8082/api/orders/1/history", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1", "history"] }
           }
+        },
+        {
+          "name": "7. [Lab 04] Demo đặt hàng gửi Email qua RabbitMQ",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "http://localhost:8082/api/demo/order", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "demo", "order"] }
+          }
+        },
+        {
+          "name": "8. [Lab 04] Demo gửi Message JSON EmailMessage qua RabbitMQ",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"tandat@example.com\",\n  \"subject\": \"Xác nhận đơn hàng #ORD-001\",\n  \"content\": \"Cảm ơn Trần Tấn Đạt đã đặt hàng thành công!\"\n}"
+            },
+            "url": { "raw": "http://localhost:8082/api/demo/order-json", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "demo", "order-json"] }
+          }
+        },
+        {
+          "name": "9. [Lab 04] Hủy đơn hàng (RabbitMQ tự động hoàn tồn kho)",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "http://localhost:8082/api/orders/1/status?status=CANCELLED&note=Khách hàng yêu cầu hủy đơn", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "1", "status"], "query": [{"key": "status", "value": "CANCELLED"}, {"key": "note", "value": "Khách hàng yêu cầu hủy đơn"}] }
+          }
         }
       ]
     }

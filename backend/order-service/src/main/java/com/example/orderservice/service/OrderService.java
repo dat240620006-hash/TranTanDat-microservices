@@ -6,6 +6,7 @@ import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.exception.BadRequestException;
 import com.example.orderservice.exception.ResourceNotFoundException;
+import com.example.orderservice.messaging.OrderEventProducer;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,16 +24,19 @@ public class OrderService {
     private final ProductClient productClient;
     private final VoucherService voucherService;
     private final OrderStatusHistoryService historyService;
+    private final OrderEventProducer orderEventProducer;
 
     public OrderService(
             OrderRepository repository,
             ProductClient productClient,
             VoucherService voucherService,
-            OrderStatusHistoryService historyService) {
+            OrderStatusHistoryService historyService,
+            OrderEventProducer orderEventProducer) {
         this.repository = repository;
         this.productClient = productClient;
         this.voucherService = voucherService;
         this.historyService = historyService;
+        this.orderEventProducer = orderEventProducer;
     }
 
     public ProductResponse getProduct(Long productId) {
@@ -164,6 +168,17 @@ public class OrderService {
         Order savedOrder = repository.save(order);
         historyService.record(savedOrder.getId(), null, savedOrder.getStatus(), "Khách hàng tạo đơn hàng mới");
 
+        // Lab 04 (Câu D): Gửi Message bất đồng bộ qua RabbitMQ sang Product Service để trừ tồn kho
+        List<OrderItemEvent> itemEvents = savedOrder.getItems().stream()
+                .map(i -> new OrderItemEvent(i.getProductId(), i.getQuantity()))
+                .toList();
+        orderEventProducer.sendOrderCreatedEvent(new OrderStockEvent(
+                savedOrder.getId(),
+                savedOrder.getOrderCode(),
+                "DECREASE",
+                itemEvents
+        ));
+
         return toResponse(savedOrder);
     }
 
@@ -189,6 +204,19 @@ public class OrderService {
         existing.setStatus(newStatus);
         Order saved = repository.save(existing);
         historyService.record(id, prev, newStatus, note != null ? note : "Chuyển trạng thái đơn sang " + newStatus);
+
+        // Lab 04 (Câu D): Nếu hủy đơn hàng -> gửi Message sang Product Service để hoàn lại tồn kho
+        if ("CANCELLED".equalsIgnoreCase(newStatus) && !"CANCELLED".equalsIgnoreCase(prev)) {
+            List<OrderItemEvent> itemEvents = saved.getItems().stream()
+                    .map(i -> new OrderItemEvent(i.getProductId(), i.getQuantity()))
+                    .toList();
+            orderEventProducer.sendOrderCancelledEvent(new OrderStockEvent(
+                    saved.getId(),
+                    saved.getOrderCode(),
+                    "RESTORE",
+                    itemEvents
+            ));
+        }
         return toResponse(saved);
     }
 
