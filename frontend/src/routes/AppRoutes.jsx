@@ -16,7 +16,7 @@ import VoucherAdminPage from "../pages/admin/VoucherAdminPage";
 
 export default function AppRoutes() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         {/* Client Routes */}
         <Route path="/" element={<ClientLayout />}>
