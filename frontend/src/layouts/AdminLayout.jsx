@@ -23,6 +23,9 @@ export default function AdminLayout() {
         <NavLink to="/admin/vouchers" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
           🎟️ Quản lý Voucher
         </NavLink>
+        <NavLink to="/admin/reviews" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          ⭐ Quản lý Đánh giá
+        </NavLink>
 
         <div style={{ marginTop: "auto", paddingTop: 20, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
           <Link to="/" className="admin-nav-item" style={{ display: "block" }}>

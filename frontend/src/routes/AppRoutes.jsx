@@ -13,6 +13,7 @@ import BrandAdminPage from "../pages/admin/BrandAdminPage";
 import ProductAdminPage from "../pages/admin/ProductAdminPage";
 import OrderAdminPage from "../pages/admin/OrderAdminPage";
 import VoucherAdminPage from "../pages/admin/VoucherAdminPage";
+import ReviewAdminPage from "../pages/admin/ReviewAdminPage";
 
 export default function AppRoutes() {
   return (
@@ -36,6 +37,7 @@ export default function AppRoutes() {
           <Route path="products" element={<ProductAdminPage />} />
           <Route path="orders" element={<OrderAdminPage />} />
           <Route path="vouchers" element={<VoucherAdminPage />} />
+          <Route path="reviews" element={<ReviewAdminPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
