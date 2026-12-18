@@ -201,11 +201,17 @@ public class OrderService {
         Order existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id));
         String prev = existing.getStatus();
+
+        // Ràng buộc nghiệp vụ (Lab 05 - Câu E.2.c): không cho hủy đơn hàng đã giao thành công
+        if ("DELIVERED".equalsIgnoreCase(prev) && "CANCELLED".equalsIgnoreCase(newStatus)) {
+            throw new BadRequestException("Không thể hủy đơn hàng đã giao thành công (DELIVERED)");
+        }
+
         existing.setStatus(newStatus);
         Order saved = repository.save(existing);
         historyService.record(id, prev, newStatus, note != null ? note : "Chuyển trạng thái đơn sang " + newStatus);
 
-        // Lab 04 (Câu D): Nếu hủy đơn hàng -> gửi Message sang Product Service để hoàn lại tồn kho
+        // Lab 04 & Lab 05: Nếu hủy đơn hàng -> gửi Message sang Product Service để hoàn lại tồn kho
         if ("CANCELLED".equalsIgnoreCase(newStatus) && !"CANCELLED".equalsIgnoreCase(prev)) {
             List<OrderItemEvent> itemEvents = saved.getItems().stream()
                     .map(i -> new OrderItemEvent(i.getProductId(), i.getQuantity()))
@@ -221,8 +227,11 @@ public class OrderService {
     }
 
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id);
+        Order existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id));
+        // Ràng buộc nghiệp vụ (Lab 05 - Câu F.1): không cho phép xóa đơn hàng đã hoàn tất
+        if ("DELIVERED".equalsIgnoreCase(existing.getStatus())) {
+            throw new BadRequestException("Không được phép xóa đơn hàng đã hoàn tất (DELIVERED)");
         }
         repository.deleteById(id);
     }

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { formatCurrency } from "../context/CartContext";
 import { voucherService } from "../services/voucherService";
 import { extractErrorMessage } from "../services/api";
+import { getCurrentUser } from "../services/authService";
 
 export default function Cart({
   items,
@@ -12,10 +13,11 @@ export default function Cart({
   loading,
   errorMessage,
 }) {
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [shippingAddress, setShippingAddress] = useState("");
+  const mockUser = getCurrentUser();
+  const [customerName, setCustomerName] = useState(mockUser?.fullName || "");
+  const [customerPhone, setCustomerPhone] = useState(mockUser?.phone || "");
+  const [customerEmail, setCustomerEmail] = useState(mockUser?.email || "");
+  const [shippingAddress, setShippingAddress] = useState(mockUser?.address || "");
   const [voucherCode, setVoucherCode] = useState("");
   const [voucherInfo, setVoucherInfo] = useState(null);
   const [voucherError, setVoucherError] = useState("");

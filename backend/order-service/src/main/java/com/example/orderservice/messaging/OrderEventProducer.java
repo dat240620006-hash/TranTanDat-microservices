@@ -2,12 +2,16 @@ package com.example.orderservice.messaging;
 
 import com.example.orderservice.config.RabbitMQConfig;
 import com.example.orderservice.dto.OrderStockEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 public class OrderEventProducer {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderEventProducer.class);
 
     private final RabbitTemplate rabbitTemplate;
 
@@ -22,9 +26,9 @@ public class OrderEventProducer {
                     RabbitMQConfig.ORDER_CREATED_ROUTING_KEY,
                     event
             );
-            System.out.println("OrderEventProducer - Đã gửi sự kiện đặt hàng (trừ tồn kho) tới RabbitMQ: " + event.orderCode());
+            log.info("Đã gửi sự kiện đặt hàng (trừ tồn kho) tới RabbitMQ: {}", event.orderCode());
         } catch (AmqpException ex) {
-            System.err.println("OrderEventProducer - Không thể gửi Message tới RabbitMQ (hãy kiểm tra RabbitMQ Server): " + ex.getMessage());
+            log.error("Không thể gửi Message đặt hàng tới RabbitMQ: {}", ex.getMessage());
         }
     }
 
@@ -35,9 +39,9 @@ public class OrderEventProducer {
                     RabbitMQConfig.ORDER_CANCELLED_ROUTING_KEY,
                     event
             );
-            System.out.println("OrderEventProducer - Đã gửi sự kiện hủy đơn (hoàn tồn kho) tới RabbitMQ: " + event.orderCode());
+            log.info("Đã gửi sự kiện hủy đơn (hoàn tồn kho) tới RabbitMQ: {}", event.orderCode());
         } catch (AmqpException ex) {
-            System.err.println("OrderEventProducer - Không thể gửi Message tới RabbitMQ (hãy kiểm tra RabbitMQ Server): " + ex.getMessage());
+            log.error("Không thể gửi Message hủy đơn tới RabbitMQ: {}", ex.getMessage());
         }
     }
 }

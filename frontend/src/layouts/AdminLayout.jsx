@@ -1,10 +1,18 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { getCurrentUser } from "../services/authService";
 
 export default function AdminLayout() {
+  const currentUser = getCurrentUser();
+
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <div className="admin-sidebar-title">⚙️ ShopOnline Admin</div>
+        <div className="admin-sidebar-title">
+          ⚙️ ShopOnline Admin
+          <div style={{ fontSize: "0.78rem", color: "#9ca3af", marginTop: 4, fontWeight: 400 }}>
+            👤 {currentUser.fullName} ({currentUser.role})
+          </div>
+        </div>
         <NavLink to="/admin" end className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
           📊 Dashboard
         </NavLink>
