@@ -28,6 +28,12 @@ public class OrderController {
         return ResponseEntity.ok(service.getProduct(id));
     }
 
+    // API kiểm tra giao tiếp RestClient giữa Order Service và Customer Service
+    @GetMapping("/customer-info/{id}")
+    public ResponseEntity<CustomerResponse> getCustomerInfo(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getCustomer(id));
+    }
+
     @GetMapping
     public List<OrderResponse> getAll() {
         return service.getAll();

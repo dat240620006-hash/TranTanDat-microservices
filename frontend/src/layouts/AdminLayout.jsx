@@ -28,6 +28,12 @@ export default function AdminLayout() {
         <NavLink to="/admin/orders" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
           🧾 Quản lý đơn hàng
         </NavLink>
+        <NavLink to="/admin/customers" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          👥 Quản lý khách hàng
+        </NavLink>
+        <NavLink to="/admin/payments" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
+          💳 Quản lý thanh toán
+        </NavLink>
         <NavLink to="/admin/vouchers" className={({ isActive }) => `admin-nav-item ${isActive ? "active" : ""}`}>
           🎟️ Quản lý Voucher
         </NavLink>

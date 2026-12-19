@@ -12,6 +12,18 @@ export const orderApi = axios.create({
   timeout: 10000,
 });
 
+// Kết nối Customer Service (Port 8083)
+export const customerApi = axios.create({
+  baseURL: import.meta.env.VITE_CUSTOMER_API_URL || "http://localhost:8083/api",
+  timeout: 10000,
+});
+
+// Kết nối Payment Service (Port 8084)
+export const paymentApi = axios.create({
+  baseURL: import.meta.env.VITE_PAYMENT_API_URL || "http://localhost:8084/api",
+  timeout: 10000,
+});
+
 export function extractErrorMessage(error, fallback = "Đã xảy ra lỗi khi kết nối máy chủ!") {
   const data = error?.response?.data;
   if (!data) return fallback;

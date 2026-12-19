@@ -1,5 +1,6 @@
 package com.example.orderservice.service;
 
+import com.example.orderservice.client.CustomerClient;
 import com.example.orderservice.client.ProductClient;
 import com.example.orderservice.dto.*;
 import com.example.orderservice.entity.Order;
@@ -22,6 +23,7 @@ public class OrderService {
 
     private final OrderRepository repository;
     private final ProductClient productClient;
+    private final CustomerClient customerClient;
     private final VoucherService voucherService;
     private final OrderStatusHistoryService historyService;
     private final OrderEventProducer orderEventProducer;
@@ -29,11 +31,13 @@ public class OrderService {
     public OrderService(
             OrderRepository repository,
             ProductClient productClient,
+            CustomerClient customerClient,
             VoucherService voucherService,
             OrderStatusHistoryService historyService,
             OrderEventProducer orderEventProducer) {
         this.repository = repository;
         this.productClient = productClient;
+        this.customerClient = customerClient;
         this.voucherService = voucherService;
         this.historyService = historyService;
         this.orderEventProducer = orderEventProducer;
@@ -41,6 +45,10 @@ public class OrderService {
 
     public ProductResponse getProduct(Long productId) {
         return productClient.getById(productId);
+    }
+
+    public CustomerResponse getCustomer(Long customerId) {
+        return customerClient.getById(customerId);
     }
 
     private OrderItemResponse toItemResponse(OrderItem item) {
@@ -168,7 +176,7 @@ public class OrderService {
         Order savedOrder = repository.save(order);
         historyService.record(savedOrder.getId(), null, savedOrder.getStatus(), "Khách hàng tạo đơn hàng mới");
 
-        // Lab 04 (Câu D): Gửi Message bất đồng bộ qua RabbitMQ sang Product Service để trừ tồn kho
+        // Lab 04 & Lab 05: Gửi Message bất đồng bộ qua RabbitMQ sang Product Service (trừ tồn kho) & Payment Service (tạo thanh toán)
         List<OrderItemEvent> itemEvents = savedOrder.getItems().stream()
                 .map(i -> new OrderItemEvent(i.getProductId(), i.getQuantity()))
                 .toList();
@@ -176,6 +184,7 @@ public class OrderService {
                 savedOrder.getId(),
                 savedOrder.getOrderCode(),
                 "DECREASE",
+                savedOrder.getFinalAmount(),
                 itemEvents
         ));
 
@@ -211,7 +220,7 @@ public class OrderService {
         Order saved = repository.save(existing);
         historyService.record(id, prev, newStatus, note != null ? note : "Chuyển trạng thái đơn sang " + newStatus);
 
-        // Lab 04 & Lab 05: Nếu hủy đơn hàng -> gửi Message sang Product Service để hoàn lại tồn kho
+        // Lab 04 & Lab 05: Nếu hủy đơn hàng -> gửi Message sang Product Service (hoàn tồn kho) & Payment Service (hủy/hoàn tiền)
         if ("CANCELLED".equalsIgnoreCase(newStatus) && !"CANCELLED".equalsIgnoreCase(prev)) {
             List<OrderItemEvent> itemEvents = saved.getItems().stream()
                     .map(i -> new OrderItemEvent(i.getProductId(), i.getQuantity()))
@@ -220,6 +229,7 @@ public class OrderService {
                     saved.getId(),
                     saved.getOrderCode(),
                     "RESTORE",
+                    saved.getFinalAmount(),
                     itemEvents
             ));
         }

@@ -204,6 +204,75 @@
             "method": "POST",
             "url": { "raw": "http://localhost:8082/api/demo/order", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "demo", "order"] }
           }
+        },
+        {
+          "name": "11. [RestClient] Order Service gọi Customer Service lấy thông tin KH",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8082/api/orders/customer-info/1", "protocol": "http", "host": ["localhost"], "port": "8082", "path": ["api", "orders", "customer-info", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Customer Service (Port 8083)",
+      "item": [
+        {
+          "name": "1. Lấy danh sách khách hàng",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8083/api/customers", "protocol": "http", "host": ["localhost"], "port": "8083", "path": ["api", "customers"] }
+          }
+        },
+        {
+          "name": "2. Thêm khách hàng mới",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Phạm Văn D\",\n  \"phone\": \"0933445566\",\n  \"email\": \"phamvand@gmail.com\",\n  \"address\": \"100 Hai Bà Trưng, Q.1, TP.HCM\",\n  \"membershipTier\": \"SILVER\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": { "raw": "http://localhost:8083/api/customers", "protocol": "http", "host": ["localhost"], "port": "8083", "path": ["api", "customers"] }
+          }
+        },
+        {
+          "name": "3. Tìm khách hàng theo từ khóa",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8083/api/customers/search?keyword=Đạt", "protocol": "http", "host": ["localhost"], "port": "8083", "path": ["api", "customers", "search"], "query": [{ "key": "keyword", "value": "Đạt" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Payment Service (Port 8084)",
+      "item": [
+        {
+          "name": "1. Lấy danh sách giao dịch thanh toán",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8084/api/payments", "protocol": "http", "host": ["localhost"], "port": "8084", "path": ["api", "payments"] }
+          }
+        },
+        {
+          "name": "2. Tạo thanh toán thủ công",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 99,\n  \"orderCode\": \"ORD-TEST99\",\n  \"amount\": 1500000,\n  \"method\": \"VNPAY\",\n  \"note\": \"Thanh toán test qua Postman\"\n}"
+            },
+            "url": { "raw": "http://localhost:8084/api/payments", "protocol": "http", "host": ["localhost"], "port": "8084", "path": ["api", "payments"] }
+          }
+        },
+        {
+          "name": "3. Xác nhận đã thanh toán (PAID)",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "http://localhost:8084/api/payments/1/status?status=PAID&note=Khách đã chuyển khoản", "protocol": "http", "host": ["localhost"], "port": "8084", "path": ["api", "payments", "1", "status"], "query": [{ "key": "status", "value": "PAID" }, { "key": "note", "value": "Khách đã chuyển khoản" }] }
+          }
         }
       ]
     }
