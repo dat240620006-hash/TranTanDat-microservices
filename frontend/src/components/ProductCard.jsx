@@ -4,37 +4,48 @@ import { formatCurrency } from "../context/CartContext";
 
 export default function ProductCard({ product, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  const stock = product.quantity ?? 0;
+  const stockClass = stock === 0 ? "stock-out" : stock <= 5 ? "stock-low" : "stock-ok";
+  const stockLabel = stock === 0 ? "Hết hàng" : stock <= 5 ? `Còn ${stock}` : `Kho: ${stock}`;
+
+  function handleAdd() {
+    onAddToCart(product, quantity);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1100);
+  }
 
   return (
     <div className="card product-card">
       <Link to={`/products/${product.id}`} className="product-img-wrap">
         <img
-          src={product.imageUrl || "https://via.placeholder.com/400x300?text=No+Image"}
+          src={product.imageUrl || "https://via.placeholder.com/400x300?text=TechStore"}
           alt={product.name}
         />
         {product.isFeatured && <span className="featured-badge">⭐ Nổi bật</span>}
+        <span className={`stock-badge ${stockClass}`}>{stockLabel}</span>
       </Link>
 
       <div className="product-body">
-        <div className="product-meta">
-          {product.categoryName || "Sản phẩm"} • {product.brandName || "Chính hãng"}
+        <div className="product-tags">
+          <span className="product-cat-tag">
+            {product.brandName || product.categoryName || "Chính hãng"}
+          </span>
+          <span className="product-views">👁️ {product.viewCount ?? 0}</span>
         </div>
 
-        <Link to={`/products/${product.id}`} className="product-title">
+        <Link to={`/products/${product.id}`} className="product-title" title={product.name}>
           {product.name}
         </Link>
 
         <div className="product-price">{formatCurrency(product.price)}</div>
 
-        <div className="product-meta">
-          Còn lại: <strong>{product.quantity ?? 0}</strong> | 👁️ {product.viewCount ?? 0}
-        </div>
-
         <div className="qty-row">
           <input
             type="number"
             min="1"
-            max={product.quantity || 99}
+            max={stock || 99}
             value={quantity}
             onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
             className="qty-input"
@@ -42,12 +53,12 @@ export default function ProductCard({ product, onAddToCart }) {
           />
           <button
             type="button"
-            className="btn btn-primary"
-            style={{ flex: 1 }}
-            disabled={product.quantity === 0}
-            onClick={() => onAddToCart(product, quantity)}
+            className={`btn ${added ? "btn-success" : "btn-primary"}`}
+            style={{ flex: 1, padding: "9px 12px", fontSize: "0.85rem" }}
+            disabled={stock === 0}
+            onClick={handleAdd}
           >
-            {product.quantity === 0 ? "Hết hàng" : "🛒 Thêm vào giỏ"}
+            {stock === 0 ? "Hết hàng" : added ? "✓ Đã thêm!" : "🛒 Thêm giỏ"}
           </button>
         </div>
       </div>

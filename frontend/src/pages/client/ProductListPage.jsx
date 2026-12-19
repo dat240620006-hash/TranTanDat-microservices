@@ -134,7 +134,36 @@ export default function ProductListPage() {
 
   return (
     <div>
-      <h1 style={{ marginBottom: 18 }}>Danh sách sản phẩm</h1>
+      <div className="section-header">
+        <div>
+          <h1 className="section-title">🛍️ Cửa hàng sản phẩm</h1>
+          <p className="section-subtitle">
+            Tìm kiếm, lọc theo danh mục &amp; mức giá — đặt hàng trực tiếp ngay bên phải
+          </p>
+        </div>
+      </div>
+
+      {categories.length > 0 && (
+        <div className="cat-pills">
+          <button
+            type="button"
+            className={`cat-pill ${selectedCategory === "" ? "active" : ""}`}
+            onClick={() => handleCategoryChange("")}
+          >
+            Tất cả
+          </button>
+          {categories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`cat-pill ${String(selectedCategory) === String(c.id) ? "active" : ""}`}
+              onClick={() => handleCategoryChange(String(c.id))}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="filter-bar">
         <form onSubmit={handleSearch} style={{ display: "flex", gap: 8, flex: 1, minWidth: 240 }}>

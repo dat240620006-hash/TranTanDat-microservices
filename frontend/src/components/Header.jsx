@@ -16,8 +16,8 @@ export default function Header() {
     <header className="navbar">
       <div className="container navbar-inner">
         <Link to="/" className="brand-logo">
-          <span>🛒</span>
-          <span>ShopOnline</span>
+          <span className="brand-icon">⚡</span>
+          <span>TechStore</span>
         </Link>
 
         <nav className="nav-links">
@@ -31,7 +31,7 @@ export default function Header() {
             Tra cứu đơn
           </NavLink>
           <NavLink to="/admin" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
-            Quản trị (Admin)
+            Quản trị
           </NavLink>
         </nav>
 
@@ -40,18 +40,10 @@ export default function Header() {
             aria-label="Tài khoản giả lập (Mock Auth)"
             value={user.role === "Admin" ? "admin" : "customer"}
             onChange={handleRoleChange}
-            style={{
-              background: "rgba(255,255,255,0.14)",
-              color: "#fff",
-              border: "1px solid rgba(255,255,255,0.28)",
-              borderRadius: 8,
-              padding: "6px 10px",
-              fontSize: "0.84rem",
-              cursor: "pointer",
-            }}
+            className="role-select"
           >
-            <option value="customer" style={{ color: "#111" }}>👤 Trần Tấn Đạt (Customer)</option>
-            <option value="admin" style={{ color: "#111" }}>🛡️ Quản trị viên (Admin)</option>
+            <option value="customer" style={{ color: "#0f172a" }}>👤 Trần Tấn Đạt (Khách)</option>
+            <option value="admin" style={{ color: "#0f172a" }}>🛡️ Quản trị viên (Admin)</option>
           </select>
 
           <Link to="/cart" className="cart-btn">
