@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { productService } from "../../services/productService";
 import { categoryService } from "../../services/categoryService";
 import { orderService } from "../../services/orderService";
@@ -21,6 +21,7 @@ export default function ProductListPage() {
   const [orderError, setOrderError] = useState("");
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     selectedProducts,
     setSelectedProducts,
@@ -31,15 +32,23 @@ export default function ProductListPage() {
   } = useCart();
 
   useEffect(() => {
-    loadInitialData();
-  }, []);
+    const qParam = searchParams.get("q") || "";
+    const catParam = searchParams.get("category") || "";
+    setKeyword(qParam);
+    setSelectedCategory(catParam);
+    loadInitialData(qParam, catParam);
+  }, [searchParams]);
 
-  async function loadInitialData() {
+  async function loadInitialData(qParam = "", catParam = "") {
     try {
       setLoadingProducts(true);
       setErrorMessage("");
       const [prodList, catList] = await Promise.all([
-        productService.getAll(),
+        qParam
+          ? productService.search(qParam)
+          : catParam
+          ? productService.getByCategory(catParam)
+          : productService.getAll(),
         categoryService.getAll().catch(() => []),
       ]);
       setProducts(prodList);

@@ -8,7 +8,7 @@ export default function ProductCard({ product, onAddToCart }) {
 
   const stock = product.quantity ?? 0;
   const stockClass = stock === 0 ? "stock-out" : stock <= 5 ? "stock-low" : "stock-ok";
-  const stockLabel = stock === 0 ? "Hết hàng" : stock <= 5 ? `Còn ${stock}` : `Kho: ${stock}`;
+  const stockLabel = stock === 0 ? "Hết hàng" : stock <= 5 ? `Còn ${stock}` : `Còn hàng (${stock})`;
 
   function handleAdd() {
     onAddToCart(product, quantity);
@@ -23,8 +23,11 @@ export default function ProductCard({ product, onAddToCart }) {
           src={product.imageUrl || "https://via.placeholder.com/400x300?text=TechStore"}
           alt={product.name}
         />
-        {product.isFeatured && <span className="featured-badge">⭐ Nổi bật</span>}
+        {product.isFeatured && <span className="featured-badge">🔥 HOT</span>}
         <span className={`stock-badge ${stockClass}`}>{stockLabel}</span>
+        <div className="product-hover-overlay">
+          <span>Xem chi tiết →</span>
+        </div>
       </Link>
 
       <div className="product-body">
@@ -32,33 +35,46 @@ export default function ProductCard({ product, onAddToCart }) {
           <span className="product-cat-tag">
             {product.brandName || product.categoryName || "Chính hãng"}
           </span>
-          <span className="product-views">👁️ {product.viewCount ?? 0}</span>
+          <span className="product-views">⭐ 5.0 • 👁️ {product.viewCount ?? 0}</span>
         </div>
 
         <Link to={`/products/${product.id}`} className="product-title" title={product.name}>
           {product.name}
         </Link>
 
-        <div className="product-price">{formatCurrency(product.price)}</div>
+        <div className="product-price-row">
+          <div className="product-price">{formatCurrency(product.price)}</div>
+          {product.isFeatured && (
+            <span className="price-tag-pill">Trả góp 0%</span>
+          )}
+        </div>
 
         <div className="qty-row">
-          <input
-            type="number"
-            min="1"
-            max={stock || 99}
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-            className="qty-input"
-            aria-label="Số lượng"
-          />
+          <div className="qty-stepper" aria-label="Chọn số lượng">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={stock === 0 || quantity <= 1}
+            >
+              −
+            </button>
+            <span>{quantity}</span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(stock || 99, q + 1))}
+              disabled={stock === 0 || quantity >= (stock || 99)}
+            >
+              +
+            </button>
+          </div>
           <button
             type="button"
             className={`btn ${added ? "btn-success" : "btn-primary"}`}
-            style={{ flex: 1, padding: "9px 12px", fontSize: "0.85rem" }}
+            style={{ flex: 1, padding: "9px 12px", fontSize: "0.84rem" }}
             disabled={stock === 0}
             onClick={handleAdd}
           >
-            {stock === 0 ? "Hết hàng" : added ? "✓ Đã thêm!" : "🛒 Thêm giỏ"}
+            {stock === 0 ? "Hết hàng" : added ? "✓ Đã thêm" : "🛒 Thêm giỏ"}
           </button>
         </div>
       </div>

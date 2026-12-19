@@ -1,9 +1,17 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const [selectedProducts, setSelectedProducts] = useState([]);
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+
+  const showToast = (message) => {
+    setToast(message);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2400);
+  };
 
   const addToCart = (product, quantity = 1) => {
     const qty = Math.max(1, Number(quantity) || 1);
@@ -16,6 +24,7 @@ export function CartProvider({ children }) {
       }
       return [...prev, { ...product, quantity: qty }];
     });
+    showToast(`Đã thêm ${qty} × "${product.name}" vào giỏ hàng`);
   };
 
   const updateQuantity = (productId, newQuantity) => {
@@ -55,6 +64,12 @@ export function CartProvider({ children }) {
       }}
     >
       {children}
+      {toast && (
+        <div className="cart-toast" role="status">
+          <span className="cart-toast-icon">✓</span>
+          <span>{toast}</span>
+        </div>
+      )}
     </CartContext.Provider>
   );
 }
